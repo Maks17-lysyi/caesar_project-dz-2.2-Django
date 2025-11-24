@@ -1,0 +1,9 @@
+<h1>Статистика відгуків</h1>
+<ul>
+{% for i in counts.keys %}
+  <li>{{ i }}: {{ counts[i] }} оцінок</li>
+{% endfor %}
+</ul>
+<p>Середня оцінка: {{ average }}</p>
+<p>Загальна кількість відгуків: {{ total_feedbacks }}</p>
+<a href="{% url 'feedback' %}">Додати відгук</a>

@@ -1,0 +1,7 @@
+<h1>Шифратор Цезаря</h1>
+<form method="post">
+  {% csrf_token %}
+  <label>Текст: <input type="text" name="text" required></label><br>
+  <label>Зсув: <input type="number" name="shift" required></label><br>
+  <button type="submit">Зашифрувати</button>
+</form>

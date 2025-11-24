@@ -1,34 +1,31 @@
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.shortcuts import render, redirect
+from django.http import HttpResponse
 
-def index(request):
-    return HttpResponse(
-        "Caesar cipher service. Використовуйте /caesar/?text=<text>&shift=<shift>",
-        content_type="text/plain; charset=utf-8"
-    )
-
-def caesar_shift_char(ch: str, shift: int) -> str:
-    if 'a' <= ch <= 'z':
-        base = ord('a')
-        return chr((ord(ch) - base + shift) % 26 + base)
-    if 'A' <= ch <= 'Z':
-        base = ord('A')
-        return chr((ord(ch) - base + shift) % 26 + base)
-    return ch
+# Глобальна змінна для результату
+caesar_result = ""
 
 def caesar_view(request):
-    text = request.GET.get('text')
-    shift_param = request.GET.get('shift')
+    global caesar_result
+    if request.method == "POST":
+        text = request.POST.get("text", "")
+        shift_raw = request.POST.get("shift", "0")
+        try:
+            shift = int(shift_raw)
+        except ValueError:
+            return HttpResponse("Помилка: зсув має бути числом.")
 
-    if text is None or shift_param is None:
-        return HttpResponseBadRequest(
-            "Параметри 'text' і 'shift' обов'язкові. Приклад: /caesar/?text=Hello&shift=3"
-        )
+        result = ""
+        for char in text:
+            if char.isupper():
+                result += chr((ord(char) - 65 + shift) % 26 + 65)
+            elif char.islower():
+                result += chr((ord(char) - 97 + shift) % 26 + 97)
+            else:
+                result += char
+        caesar_result = result
+        return redirect("caesar_result")
+    return render(request, "cipher/form.html")
 
-    try:
-        shift = int(shift_param)
-    except ValueError:
-        return HttpResponseBadRequest("Параметр 'shift' має бути цілим числом.")
-
-    shift = shift % 26
-    cipher_text = ''.join(caesar_shift_char(ch, shift) for ch in text)
-    return HttpResponse(f"Зашифрований текст: {cipher_text}", content_type="text/plain; charset=utf-8")
+def caesar_result_view(request):
+    global caesar_result
+    return HttpResponse(f"Зашифрований текст: {caesar_result}")
